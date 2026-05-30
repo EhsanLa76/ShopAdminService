@@ -75,13 +75,15 @@ namespace ShopAdminService.Repositoreis.PropertyRep
             return mapper.Map<ICollection<ProductPropertyDto>>(PropertyList);
         }
 
-        public async Task<GetCategoriProductDto> GetProductPropertiesWithCatId(Guid CategoryId)
+        public async Task<ICollection<ProductPropertyDto>> GetProductPropertiesWithCatId(Guid CategoryId)
         {
-            var PropertyList = context.PropertyCategory
+            var PropertyList = await context.PropertyCategory
                 .Include(a=>a.ProductProperty)
-                .Where(a=>a.CategoryId == CategoryId).ToListAsync();
+                .Where(a=>a.CategoryId == CategoryId)
+                .Select(a=>a.ProductProperty)
+                .ToListAsync();
 
-            return mapper.Map<GetCategoriProductDto>(PropertyList);
+            return mapper.Map<ICollection<ProductPropertyDto>>(PropertyList);
         }
 
         public async Task<IResult> UpdatePropertyProduct(Guid Id, UpdateProductPropertyDto DtoModel)

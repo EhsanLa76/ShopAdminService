@@ -7,7 +7,7 @@ namespace ShopAdminService.Repositoreis.PropertyRep
         Task<IResult> AddPropertyProduct(AddProductPropertyDto DtoModel);
         Task<IResult> UpdatePropertyProduct(Guid Id, UpdateProductPropertyDto DtoModel);
         Task<ICollection<ProductPropertyDto>> GetProductProperties(string? name);
-        Task<GetCategoriProductDto> GetProductPropertiesWithCatId(Guid CategoryId);
+        Task<ICollection<ProductPropertyDto>> GetProductPropertiesWithCatId(Guid CategoryId);
         Task<IResult> DeActivePropertyProduct(Guid Id);
     }
 }
