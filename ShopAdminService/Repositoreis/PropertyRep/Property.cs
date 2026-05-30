@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using ShopAdminService.Context;
 using ShopAdminService.Entity.Product.Property;
 using ShopAdminService.Models.DtoModel.ProductPropertyDto;
@@ -10,25 +11,26 @@ namespace ShopAdminService.Repositoreis.PropertyRep
 
         private readonly ApplicationContext context;
         private readonly IMapper mapper;
-        private readonly ILogger logger;
+        private readonly ILogger<Property> logger;
 
-        public Property(ApplicationContext context, IMapper mapper, ILogger logger)
+        public Property(ApplicationContext context, IMapper mapper, ILogger<Property> logger)
         {
             this.context = context;
             this.mapper = mapper;
             this.logger = logger;
         }
 
-        public async Task<IResult> AddPropertyProduct(ProductPropertyDto DtoModel)
+        public async Task<IResult> AddPropertyProduct(AddProductPropertyDto DtoModel)
         {
             try
             {
-                var chckeExist = await context.ProductProperty.FindAsync(DtoModel.Text);
+                var chckeExist = await context.ProductProperty.FirstOrDefaultAsync(a=>a.Text.Contains(DtoModel.Text));
 
-                if(chckeExist == null)
-                    return TypedResults.NotFound();
+                if(chckeExist != null)
+                    return TypedResults.BadRequest();
                 
                 var mapData = mapper.Map<ProductProperty>(DtoModel);
+                var ehsan = mapData;
                 await context.ProductProperty.AddAsync(mapData);
 
                 await context.SaveChangesAsync();   
@@ -71,6 +73,15 @@ namespace ShopAdminService.Repositoreis.PropertyRep
                 PropertyList.Where(a => a.Text == name);
 
             return mapper.Map<ICollection<ProductPropertyDto>>(PropertyList);
+        }
+
+        public async Task<GetCategoriProductDto> GetProductPropertiesWithCatId(Guid CategoryId)
+        {
+            var PropertyList = context.PropertyCategory
+                .Include(a=>a.ProductProperty)
+                .Where(a=>a.CategoryId == CategoryId).ToListAsync();
+
+            return mapper.Map<GetCategoriProductDto>(PropertyList);
         }
 
         public async Task<IResult> UpdatePropertyProduct(Guid Id, UpdateProductPropertyDto DtoModel)

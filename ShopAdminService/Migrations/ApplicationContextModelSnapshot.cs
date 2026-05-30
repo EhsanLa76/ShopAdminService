@@ -67,6 +67,43 @@ namespace ShopAdminService.Migrations
                     b.ToTable("Sub");
                 });
 
+            modelBuilder.Entity("ShopAdminService.Entity.OutBox.OutBoxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OutBoxMessage");
+                });
+
             modelBuilder.Entity("ShopAdminService.Entity.Product.ProductDetail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -164,6 +201,8 @@ namespace ShopAdminService.Migrations
 
                     b.HasKey("PCId");
 
+                    b.HasIndex("CategoryId");
+
                     b.HasIndex("ProductPropertyId");
 
                     b.ToTable("PropertyCategory");
@@ -235,7 +274,7 @@ namespace ShopAdminService.Migrations
                 {
                     b.HasOne("ShopAdminService.Entity.Categori.Category", "Category")
                         .WithMany("PropertyCategory")
-                        .HasForeignKey("ProductPropertyId")
+                        .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

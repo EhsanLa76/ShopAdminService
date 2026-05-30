@@ -10,9 +10,9 @@ namespace ShopAdminService.Repositoreis.CategoryRep
     {
         private readonly ApplicationContext context;
         private readonly IMapper mapper;
-        private readonly ILogger logger;
+        private readonly ILogger<Cat> logger;
 
-        public Cat(ApplicationContext context, IMapper mapper, ILogger logger)
+        public Cat(ApplicationContext context, IMapper mapper, ILogger<Cat> logger)
         {
             this.context = context;
             this.mapper = mapper;

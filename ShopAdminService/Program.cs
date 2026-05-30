@@ -1,5 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using ShopAdminService.Context;
+using ShopAdminService.Repositoreis.CategoryRep;
+using ShopAdminService.Repositoreis.OutBoxPatternRep;
+using ShopAdminService.Repositoreis.ProductRep;
+using ShopAdminService.Repositoreis.PropertyRep;
 using ShopAdminService.Repositoreis.SubRep;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +19,12 @@ builder.Services.AddDbContext<ApplicationContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("AspIdentityConnection")));
 
 
+
 builder.Services.AddScoped<ISub, Sub>();
+builder.Services.AddScoped<IProperty, Property>();
+builder.Services.AddScoped<ICat, Cat>();
+builder.Services.AddScoped<IProductRe, ProductRe>();
+builder.Services.AddScoped<IOutboxRep, OutboxRep>();
 
 
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<ShopAdminService.Mapper.AutoMapper>());

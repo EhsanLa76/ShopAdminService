@@ -23,9 +23,22 @@ namespace ShopAdminService.Mapper
                .ReverseMap();
 
 
-            CreateMap<PropertyCategory, PropertyCategoryDto>().ReverseMap();
+
+            CreateMap<PropertyCategory, GetCategoriProductDto>()
+                //  .ForMember(a=>a.ProductProperty,b=>b.MapFrom(c=>c.ProductProperty))
+                .ReverseMap();
+
             CreateMap<ProductProperty, ProductPropertyDto>().ReverseMap();
             CreateMap<ProductProperty, UpdateProductPropertyDto>().ReverseMap();
+            CreateMap<ProductProperty, AddProductPropertyDto>()
+                .ForMember(a=>a.PropertyCategory,b=>b.MapFrom(c=>c.PropertyCategory)).ReverseMap();
+
+
+            CreateMap<PropertyCategory, PropertyCategoryDto>()
+                .ForMember(a => a.CategoryId, b => b.MapFrom(c => c.CategoryId))
+                .ReverseMap();
+
+
 
 
             CreateMap<ProductDetail, ProductDtailDto>().ReverseMap();
@@ -43,6 +56,9 @@ namespace ShopAdminService.Mapper
             CreateMap<ProductEnt, GetProductwithDetailDto>()
                .ForMember(a => a.CategoryName, b => b
                .MapFrom(c => c.Category.Text)).ReverseMap();
+
+
+            
 
         }
     }

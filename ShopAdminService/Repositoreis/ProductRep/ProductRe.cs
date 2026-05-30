@@ -10,9 +10,9 @@ namespace ShopAdminService.Repositoreis.ProductRep
     {
         private readonly ApplicationContext context;
         private readonly IMapper mapper;
-        private readonly ILogger logger;
+        private readonly ILogger<ProductRe> logger;
 
-        public ProductRe(ApplicationContext context, IMapper mapper, ILogger logger)
+        public ProductRe(ApplicationContext context, IMapper mapper, ILogger<ProductRe> logger)
         {
             this.context = context;
             this.mapper = mapper;

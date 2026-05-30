@@ -4,9 +4,10 @@ namespace ShopAdminService.Repositoreis.PropertyRep
 {
     public interface IProperty
     {
-        Task<IResult> AddPropertyProduct(ProductPropertyDto DtoModel);
+        Task<IResult> AddPropertyProduct(AddProductPropertyDto DtoModel);
         Task<IResult> UpdatePropertyProduct(Guid Id, UpdateProductPropertyDto DtoModel);
         Task<ICollection<ProductPropertyDto>> GetProductProperties(string? name);
+        Task<GetCategoriProductDto> GetProductPropertiesWithCatId(Guid CategoryId);
         Task<IResult> DeActivePropertyProduct(Guid Id);
     }
 }

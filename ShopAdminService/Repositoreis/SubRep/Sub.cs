@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using ShopAdminService.Context;
-using ShopAdminService.Entity.Categori;
 using ShopAdminService.Models.DtoModel;
 
 namespace ShopAdminService.Repositoreis.SubRep
@@ -10,9 +9,9 @@ namespace ShopAdminService.Repositoreis.SubRep
     {
         private readonly ApplicationContext context;
         private readonly IMapper mapper;
-        private readonly ILogger logger;
+        private readonly ILogger<Sub> logger;
 
-        public Sub(ApplicationContext context, IMapper mapper, ILogger logger)
+        public Sub(ApplicationContext context, IMapper mapper, ILogger<Sub> logger)
         {
             this.context = context;
             this.mapper = mapper;

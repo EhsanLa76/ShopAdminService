@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ShopAdminService.Entity.Categori;
+using ShopAdminService.Entity.OutBox;
 using ShopAdminService.Entity.Product;
 using ShopAdminService.Entity.Product.Property;
 
@@ -18,6 +19,7 @@ namespace ShopAdminService.Context
         public DbSet<PropertyCategory> PropertyCategory { get; set; }
         public DbSet<ProductEnt> ProductEnt { get; set; }
         public DbSet<ProductDetail> ProductDetail { get; set; }
+        public DbSet<OutBoxMessage> OutBoxMessage { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -79,7 +81,7 @@ namespace ShopAdminService.Context
             modelBuilder.Entity<PropertyCategory>()
                 .HasOne(a => a.Category)
                 .WithMany(b => b.PropertyCategory)
-                .HasForeignKey(c => c.ProductPropertyId)
+                .HasForeignKey(c => c.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             
