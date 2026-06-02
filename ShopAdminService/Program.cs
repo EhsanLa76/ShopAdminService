@@ -1,5 +1,9 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using RabbitMQ.Client;
 using ShopAdminService.Context;
+using ShopAdminService.MessagingBus;
 using ShopAdminService.Repositoreis.CategoryRep;
 using ShopAdminService.Repositoreis.OutBoxPatternRep;
 using ShopAdminService.Repositoreis.ProductRep;
@@ -28,6 +32,56 @@ builder.Services.AddScoped<IOutboxRep, OutboxRep>();
 
 
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<ShopAdminService.Mapper.AutoMapper>());
+
+
+builder.Services.AddHostedService<MessageBusService>();
+
+builder.Services.AddSingleton<IConnection>(sp =>
+{
+    var config = sp.GetRequiredService<IOptions<RabbitMqConfiguaration>>().Value;
+
+    var factory = new ConnectionFactory
+    {
+        HostName = config.Hostname,
+        Port = 5672,
+        UserName = "guest",
+        Password = "guest",
+        AutomaticRecoveryEnabled = true,
+        NetworkRecoveryInterval = TimeSpan.FromSeconds(5),
+        RequestedHeartbeat = TimeSpan.FromSeconds(30)
+    };
+
+    // اینجا sync کردن مشکلی ندارد
+    return factory.CreateConnectionAsync().GetAwaiter().GetResult();
+});
+
+builder.Services.AddSingleton<IChannel>(sp =>
+{
+    var connection = sp.GetRequiredService<IConnection>();
+
+    var channel = connection.CreateChannelAsync().GetAwaiter().GetResult();
+
+    channel.ExchangeDeclareAsync(
+        exchange: builder.Configuration["RabbitMq:Exchange_Name"],
+        type: ExchangeType.Topic,
+        durable: true,
+        autoDelete: false
+    ).GetAwaiter().GetResult();
+
+    return channel;
+});
+
+
+builder.Services.AddSingleton<IConnectionFactory>(_ =>
+    new ConnectionFactory
+    {
+        Uri = new Uri(builder.Configuration["RabbitMQConnection"]!)
+    }
+);
+
+
+builder.Services.Configure<RabbitMqConfiguaration>(builder.Configuration.GetSection("RabbitMq"));
+
 
 var app = builder.Build();
 

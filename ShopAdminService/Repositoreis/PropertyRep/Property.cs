@@ -1,8 +1,14 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using ShopAdminService.Context;
 using ShopAdminService.Entity.Product.Property;
+using ShopAdminService.MessagingBus;
+using ShopAdminService.MessagingBus.RMqModels;
 using ShopAdminService.Models.DtoModel.ProductPropertyDto;
+using ShopAdminService.Repositoreis.OutBoxPatternRep;
+using System.IO.Pipelines;
 
 namespace ShopAdminService.Repositoreis.PropertyRep
 {
@@ -12,28 +18,51 @@ namespace ShopAdminService.Repositoreis.PropertyRep
         private readonly ApplicationContext context;
         private readonly IMapper mapper;
         private readonly ILogger<Property> logger;
+        private readonly IOutboxRep outbox;
+        private readonly RabbitMqConfiguaration config;
 
-        public Property(ApplicationContext context, IMapper mapper, ILogger<Property> logger)
+        public Property(ApplicationContext context, IOutboxRep outbox, IMapper mapper,IOptions<RabbitMqConfiguaration> config, ILogger<Property> logger)
         {
             this.context = context;
             this.mapper = mapper;
             this.logger = logger;
+            this.outbox = outbox;
+            this.config = config.Value;
         }
 
         public async Task<IResult> AddPropertyProduct(AddProductPropertyDto DtoModel)
         {
             try
             {
-                var chckeExist = await context.ProductProperty.FirstOrDefaultAsync(a=>a.Text.Contains(DtoModel.Text));
+                var checkExist = await context.ProductProperty.FirstOrDefaultAsync(a=>a.Text.Contains(DtoModel.Text));
 
-                if(chckeExist != null)
+                if(checkExist != null)
                     return TypedResults.BadRequest();
                 
                 var mapData = mapper.Map<ProductProperty>(DtoModel);
-                var ehsan = mapData;
+
+                //RoutingKy and Message procces using OutBox Pattern
+                var RoutingKey = config.ProductProperty_Add_Topic;
+
+                var PropertyRMqMessage = new PropertyRMqModel
+                {
+                    ProductPropertyId = mapData.ProductPropertyId,
+                    Text = mapData.Text,
+                    IsActive = mapData.isActive
+                };
+
+                var json = JsonConvert.SerializeObject(PropertyRMqMessage);
+
                 await context.ProductProperty.AddAsync(mapData);
 
-                await context.SaveChangesAsync();   
+                //After successfully committing the property to the database,
+                //the service prepares the event payload and publishes it to the message bus.
+
+                var sendResult = await outbox.Addoutbox(RoutingKey, json);
+
+                if(sendResult)
+                    await context.SaveChangesAsync();
+
 
                 return TypedResults.Ok();
 
@@ -97,9 +126,28 @@ namespace ShopAdminService.Repositoreis.PropertyRep
 
                 var mapData = mapper.Map(DtoModel, FindProperty);
                 context.ProductProperty.Update(mapData);
-                await context.SaveChangesAsync();
 
-                return TypedResults.Ok();
+                var RoutingKey = config.ProductProperty_Update_Topic;
+
+                var PropertyRMqMessage = new PropertyRMqModel
+                {
+                    ProductPropertyId = mapData.ProductPropertyId,
+                    Text = mapData.Text,
+                    IsActive = mapData.isActive
+                };
+
+                var json = JsonConvert.SerializeObject(PropertyRMqMessage);
+
+                var sendResult = await outbox.Addoutbox(RoutingKey, json);
+
+                if (sendResult)
+                {
+                    await context.SaveChangesAsync();
+                    return TypedResults.Ok();
+                }
+
+                return TypedResults.BadRequest();
+                
             }
             catch (Exception ex)
             {
